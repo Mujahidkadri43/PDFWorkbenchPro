@@ -46,7 +46,7 @@ Name: "{autodesktop}\PDF Workbench Pro"; Filename: "{app}\PDFWorkbenchPro.exe"; 
 ; Optional per-user PDF file association (only when user explicitly opts in)
 Root: HKCU; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "PDFWorkbenchPro.Document"; ValueData: ""; Flags: uninsdeletevalue; Tasks: associatepdf
 Root: HKCU; Subkey: "Software\Classes\PDFWorkbenchPro.Document"; ValueType: string; ValueName: ""; ValueData: "PDF Document"; Flags: uninsdeletekey; Tasks: associatepdf
-Root: HKCU; Subkey: "Software\Classes\PDFWorkbenchPro.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: ""{app}\PDFWorkbenchPro.exe"" ""%1"""; Flags: uninsdeletekey; Tasks: associatepdf
+Root: HKCU; Subkey: "Software\Classes\PDFWorkbenchPro.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\PDFWorkbenchPro.exe"" ""%1"""; Flags: uninsdeletekey; Tasks: associatepdf
 
 [Run]
 Filename: "{app}\PDFWorkbenchPro.exe"; Description: "Launch PDF Workbench Pro"; Flags: nowait postinstall skipifsilent
