@@ -22,7 +22,7 @@ public sealed class PdfWorkbenchCoreTests : IDisposable
         File.WriteAllText(fakePdf, "NOT_A_PDF_HEADER_CONTENT");
 
         Assert.Throws<PdfSecurityException>(() => PdfInputValidator.ValidateExistingPdf(fakePdf));
-        Assert.Throws<PdfSecurityException>(() => PdfInputValidator.EnsurePathWithinDirectory(_tempDir, "..\outside.pdf"));
+        Assert.Throws<PdfSecurityException>(() => PdfInputValidator.EnsurePathWithinDirectory(_tempDir, @"..\outside.pdf"
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class PdfWorkbenchCoreTests : IDisposable
 
         await repo.AddOrUpdateRecentAsync(new RecentDocumentRecord
         {
-            FilePath = "C:\Docs\Spec.pdf",
+            FilePath = @"C:\Docs\Spec.pdf"
             DisplayName = "Spec.pdf",
             LastOpenedUtc = DateTimeOffset.UtcNow
         });
@@ -87,7 +87,7 @@ public sealed class PdfWorkbenchCoreTests : IDisposable
         await repo.SaveSnapshotAsync(new RecoverySnapshot
         {
             SessionId = sessionId,
-            OriginalPath = "C:\Docs\Spec.pdf",
+            OriginalPath = @"C:\Docs\Spec.pdf"
             RecoveryFilePath = Path.Combine(_tempDir, "rec.pdf"),
             CapturedUtc = DateTimeOffset.UtcNow
         });
