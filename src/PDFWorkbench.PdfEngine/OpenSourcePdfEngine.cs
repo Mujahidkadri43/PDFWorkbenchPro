@@ -77,7 +77,7 @@ using var doc = string.IsNullOrEmpty(password)
         }, ct);
     }
 
-    public Task<PdfDocumentHandle> CreateNewAsync(string outputPath, int initialPages = 1, CancellationToken ct = default)
+public Task<PdfDocumentHandle> CreateNewAsync(string outputPath, int initialPages = 1, CancellationToken ct = default)
     {
         return Task.Run(() =>
         {
@@ -88,17 +88,18 @@ using var doc = string.IsNullOrEmpty(password)
             doc.Info.Creator = "PDF Workbench Pro";
             doc.Info.CreationDate = DateTime.Now;
 
-int pageCount = doc.PageCount;
+            for (int i = 0; i < Math.Max(1, initialPages); i++)
+            {
+                doc.AddPage();
+            }
+
+            int pageCount = doc.PageCount;
             doc.Save(outputPath);
             return new PdfDocumentHandle
             {
                 FilePath = Path.GetFullPath(outputPath),
                 DisplayName = Path.GetFileName(outputPath),
                 PageCount = pageCount
-            };
-                FilePath = Path.GetFullPath(outputPath),
-                DisplayName = Path.GetFileName(outputPath),
-                PageCount = doc.PageCount
             };
         }, ct);
     }
