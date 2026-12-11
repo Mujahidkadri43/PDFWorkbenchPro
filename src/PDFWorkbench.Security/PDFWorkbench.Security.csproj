@@ -5,7 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PDFWorkbench.Domain\PDFWorkbench.Domain.csproj" />
-<ItemGroup>
-  <PackageReference Include="System.Security.Cryptography.ProtectedData" />
-</ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
 </Project>
