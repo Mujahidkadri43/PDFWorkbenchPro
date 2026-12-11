@@ -8,7 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="PDFsharp" />
-    <PackageReference Include="UglyToad.PdfPig" />
+    <PackageReference Include="PdfPig" />
     <PackageReference Include="Tesseract" />
     <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
