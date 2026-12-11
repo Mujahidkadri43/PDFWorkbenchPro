@@ -7,7 +7,7 @@ using PDFWorkbench.Application.Services;
 using PDFWorkbench.Cloud;
 using PDFWorkbench.Domain.Interfaces;
 using PDFWorkbench.Domain.Models;
-
+using ThemeMode = PDFWorkbench.Domain.Models.ThemeMode;
 namespace PDFWorkbench.Presentation.ViewModels;
 
 public sealed partial class MainWindowViewModel : ObservableObject
