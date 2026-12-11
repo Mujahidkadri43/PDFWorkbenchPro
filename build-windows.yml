@@ -1,0 +1,39 @@
+name: Build Windows x64 Installer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Inno Setup 6
+        run: choco install innosetup -y
+
+      - name: Build, Test, and Package Installer
+        shell: pwsh
+        run: .\build-windows.ps1
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: tests/**/TestResults/*.trx
+          if-no-files-found: ignore
+
+      - name: Upload PDFWorkbenchPro-Setup-x64.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDFWorkbenchPro-Setup-x64
+          path: dist/PDFWorkbenchPro-Setup-x64.exe
