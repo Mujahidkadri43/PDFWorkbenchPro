@@ -6,15 +6,7 @@ namespace PDFWorkbench.Infrastructure;
 
 /// <summary>
 /// Strictly opt-in document assistant. Runs extractive summarization and entity/date extraction
-[GeneratedRegex(@"(?<=[\.!\?])\s+")]
-    private static partial Regex SentenceSplitRegex();
-
-    [GeneratedRegex(@"\b(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4})\b")]
-    private static partial Regex DateRegex();
-
-    [GeneratedRegex(@"\b([A-Z]{2,5}-\d{3,8})\b")]
-    private static partial Regex ReferenceRegex();
-}
+/// 100% locally offline by default — never transmits confidential PDFs to external AI services.
 /// </summary>
 public sealed partial class OptionalAiAssistantService : IAiDocumentAssistant
 {
@@ -59,9 +51,9 @@ public sealed partial class OptionalAiAssistantService : IAiDocumentAssistant
     [GeneratedRegex(@"(?<=[\.!\?])\s+")]
     private static partial Regex SentenceSplitRegex();
 
-    [GeneratedRegex(@"(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4})")]
+    [GeneratedRegex(@"\b(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4})\b")]
     private static partial Regex DateRegex();
 
-    [GeneratedRegex(@"([A-Z]{2,5}-\d{3,8})")]
+    [GeneratedRegex(@"\b([A-Z]{2,5}-\d{3,8})\b")]
     private static partial Regex ReferenceRegex();
 }
