@@ -43,15 +43,16 @@ public sealed class OpenSourcePdfEngine : IPdfEngine
         {
             ct.ThrowIfCancellationRequested();
 using var doc = string.IsNullOrEmpty(password)
-             ? PdfReader.Open(filePath, PdfDocumentOpenMode.Import)
-             : PdfReader.Open(filePath, password, PdfDocumentOpenMode.Import);
+                ? PdfReader.Open(filePath, PdfDocumentOpenMode.Import)
+                : PdfReader.Open(filePath, password, PdfDocumentOpenMode.Import);
 
-         var handle = new PdfDocumentHandle
-         {
-             FilePath = Path.GetFullPath(filePath),
-             DisplayName = Path.GetFileName(filePath),
-             PageCount = doc.PageCount,
-             IsEncrypted = !string.IsNullOrEmpty(password),
+            var handle = new PdfDocumentHandle
+            {
+                FilePath = Path.GetFullPath(filePath),
+                DisplayName = Path.GetFileName(filePath),
+                PageCount = doc.PageCount,
+                IsEncrypted = !string.IsNullOrEmpty(password),
+                Metadata = new DocumentMetadata
                 {
                     Title = doc.Info.Title ?? string.Empty,
                     Author = doc.Info.Author ?? string.Empty,
@@ -60,7 +61,6 @@ using var doc = string.IsNullOrEmpty(password)
                     Creator = doc.Info.Creator ?? string.Empty
                 }
             };
-
             for (int i = 0; i < doc.PageCount; i++)
             {
                 var p = doc.Pages[i];
