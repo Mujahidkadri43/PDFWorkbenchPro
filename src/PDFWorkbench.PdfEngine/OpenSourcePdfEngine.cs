@@ -88,14 +88,14 @@ using var doc = string.IsNullOrEmpty(password)
             doc.Info.Creator = "PDF Workbench Pro";
             doc.Info.CreationDate = DateTime.Now;
 
-            for (int i = 0; i < Math.Max(1, initialPages); i++)
-            {
-                doc.AddPage();
-            }
-
+int pageCount = doc.PageCount;
             doc.Save(outputPath);
             return new PdfDocumentHandle
             {
+                FilePath = Path.GetFullPath(outputPath),
+                DisplayName = Path.GetFileName(outputPath),
+                PageCount = pageCount
+            };
                 FilePath = Path.GetFullPath(outputPath),
                 DisplayName = Path.GetFileName(outputPath),
                 PageCount = doc.PageCount
