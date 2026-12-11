@@ -22,11 +22,9 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show($"An unexpected error occurred:
-{args.Exception.Message}", "PDF Workbench Pro", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"An unexpected error occurred:{Environment.NewLine}{args.Exception.Message}", "PDF Workbench Pro", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
-
         var sc = new ServiceCollection();
         ConfigureServices(sc);
         Services = sc.BuildServiceProvider();
