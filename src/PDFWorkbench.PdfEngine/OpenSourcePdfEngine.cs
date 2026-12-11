@@ -165,8 +165,7 @@ public sealed class OpenSourcePdfEngine : IPdfEngine
                     {
                         PageNumber = page.Number,
                         MatchIndex = idx,
-                        Snippet = text.Substring(start, len).Replace('
-', ' ')
+                        Snippet = text.Substring(start, len).Replace("\n", " ").Replace("\r", " ")
                     });
                     idx += query.Length;
                 }
