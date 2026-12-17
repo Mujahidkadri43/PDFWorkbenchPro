@@ -7,6 +7,9 @@
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
     <DockPanel>
         <!-- Top Brand & Navigation Ribbon -->
         <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Padding="12,8">
@@ -20,6 +23,8 @@
                     <Button Content="New PDF" Command="{Binding CreateNewPdfCommand}" Padding="10,4" Margin="0,0,6,0" />
                     <Button Content="Merge" Command="{Binding MergePdfsCommand}" Padding="10,4" Margin="0,0,6,0" />
                     <Button Content="Rotate 90°" Command="{Binding RotateCurrentPageCommand}" Padding="10,4" Margin="0,0,6,0" />
+                    <Button Content="Prev Page" Command="{Binding PreviousPageCommand}" Padding="10,4" Margin="12,0,4,0" />
+                    <Button Content="Next Page" Command="{Binding NextPageCommand}" Padding="10,4" Margin="0,0,6,0" />
                     <Button Content="Zoom -" Command="{Binding ZoomOutCommand}" Padding="8,4" Margin="12,0,4,0" />
                     <Button Content="Zoom +" Command="{Binding ZoomInCommand}" Padding="8,4" Margin="0,0,12,0" />
                     <Button Content="Theme" Command="{Binding ToggleThemeCommand}" Padding="10,4" Margin="0,0,6,0" />
@@ -54,7 +59,7 @@
             <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,1,0">
                 <TabControl Background="Transparent" BorderThickness="0">
                     <TabItem Header="Pages">
-                        <ListBox ItemsSource="{Binding ActiveTab.Pages}" Background="Transparent" BorderThickness="0">
+                        <ListBox ItemsSource="{Binding ActiveTab.Pages}" SelectedItem="{Binding ActiveTab.SelectedPage, Mode=TwoWay}" Background="Transparent" BorderThickness="0">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding PageNumber, StringFormat='Page {0}'}" Padding="6,4" />
@@ -90,14 +95,27 @@
                 </TabControl.ItemTemplate>
                 <TabControl.ContentTemplate>
                     <DataTemplate>
-                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="24">
-                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" Padding="24" MaxWidth="820">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                    <TextBlock Text="{Binding TotalPages, StringFormat='Total Pages: {0}'}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16" />
-                                    <TextBox Text="{Binding ExtractedTextPreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <StackPanel HorizontalAlignment="Center" Margin="24">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <TextBlock Text="{Binding PageIndicator}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <CheckBox Content="Show extracted text" IsChecked="{Binding IsShowingText}" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </Border>
+                                <!-- The page itself, rendered exactly as it appears in the PDF -->
+                                <Border Background="White" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
+                                        HorizontalAlignment="Center"
+                                        Visibility="{Binding IsShowingPage, Converter={StaticResource BoolToVis}}">
+                                    <Image Source="{Binding PageImage}" Width="{Binding PageDisplayWidth}" Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <!-- Optional plain-text view of the current page -->
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
+                                        Padding="24" Width="{Binding PageDisplayWidth}" HorizontalAlignment="Center"
+                                        Visibility="{Binding IsShowingText, Converter={StaticResource BoolToVis}}">
+                                    <TextBox Text="{Binding ExtractedTextPreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </Border>
+                            </StackPanel>
                         </ScrollViewer>
                     </DataTemplate>
                 </TabControl.ContentTemplate>

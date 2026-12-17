@@ -10,6 +10,9 @@ public interface IPdfEngine
     Task<PdfDocumentHandle> CreateNewAsync(string outputPath, int initialPages = 1, CancellationToken ct = default);
     Task SaveAsync(string sourcePath, string destinationPath, CancellationToken ct = default);
 
+    /// <summary>Renders one page (1-based) to a BGRA bitmap so it can be displayed as it appears.</summary>
+    Task<PdfRenderedPage> RenderPageAsync(string filePath, int pageNumber, double dpi = 200, CancellationToken ct = default);
+
     Task<string> ExtractAllTextAsync(string filePath, CancellationToken ct = default);
     Task<string> ExtractPageTextAsync(string filePath, int pageNumber, CancellationToken ct = default);
     Task<IReadOnlyList<PdfSearchHit>> SearchTextAsync(string filePath, string query, CancellationToken ct = default);

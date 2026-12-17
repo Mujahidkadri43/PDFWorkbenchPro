@@ -8,6 +8,7 @@
 | `Microsoft.Identity.Client` (MSAL) | MIT | Permissive |
 | `Microsoft.Graph` | MIT | Permissive |
 | `PDFsharp` | MIT | Permissive |
+| `Docnet.Core` (bundles PDFium) | MIT / BSD-3-Clause | Permissive; retain PDFium copyright notice |
 | `UglyToad.PdfPig` | Apache-2.0 | Permissive; retain NOTICE file |
 | `Tesseract` (.NET wrapper) | Apache-2.0 | Permissive; Tesseract engine is Apache-2.0 |
 | `BouncyCastle.Cryptography` | MIT | Permissive |

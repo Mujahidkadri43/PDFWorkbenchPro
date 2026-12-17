@@ -48,6 +48,17 @@ public sealed class PdfBookmarkItem
     public List<PdfBookmarkItem> Children { get; init; } = [];
 }
 
+/// <summary>A single PDF page rendered to a bitmap, exactly as it appears in the document.</summary>
+public sealed class PdfRenderedPage
+{
+    public int PageNumber { get; init; }
+    public int PixelWidth { get; init; }
+    public int PixelHeight { get; init; }
+    public double Dpi { get; init; }
+    /// <summary>Raw pixels in B-G-R-A byte order, PixelWidth * PixelHeight * 4 bytes.</summary>
+    public byte[] BgraPixels { get; init; } = [];
+}
+
 public sealed class PdfSearchHit
 {
     public int PageNumber { get; init; }

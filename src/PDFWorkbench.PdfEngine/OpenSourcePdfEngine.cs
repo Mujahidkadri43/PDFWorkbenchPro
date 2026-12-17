@@ -1,4 +1,6 @@
 using System.Text;
+using Docnet.Core;
+using Docnet.Core.Models;
 using PDFWorkbench.Domain.Exceptions;
 using PDFWorkbench.Domain.Interfaces;
 using PDFWorkbench.Domain.Models;
@@ -23,7 +25,7 @@ public sealed class OpenSourcePdfEngine : IPdfEngine
 
     public PdfEngineCapabilities GetCapabilities() => new()
     {
-        EngineName = "PDF Workbench Open-Source Engine (PDFsharp + PdfPig + Tesseract)",
+        EngineName = "PDF Workbench Open-Source Engine (PDFium + PDFsharp + PdfPig + Tesseract)",
         SupportsViewingAndPageOps = true,
         SupportsTextExtractionAndSearch = true,
         SupportsWatermarksAndHeaders = true,
@@ -114,6 +116,46 @@ public Task<PdfDocumentHandle> CreateNewAsync(string outputPath, int initialPage
                 File.Copy(sourcePath, destinationPath, overwrite: true);
             }
         }, ct);
+    }
+
+    // PDFium (via Docnet.Core) is not safe for concurrent renders; serialize them.
+    // DocLib.Instance is an application-lifetime singleton and is never disposed here.
+    private static readonly SemaphoreSlim RenderGate = new(1, 1);
+
+    public async Task<PdfRenderedPage> RenderPageAsync(string filePath, int pageNumber, double dpi = 200, CancellationToken ct = default)
+    {
+        if (pageNumber < 1)
+            throw new ArgumentOutOfRangeException(nameof(pageNumber), pageNumber, "Page numbers are 1-based.");
+        dpi = Math.Clamp(dpi, 72, 400);
+
+        await RenderGate.WaitAsync(ct);
+        try
+        {
+            return await Task.Run(() =>
+            {
+                ct.ThrowIfCancellationRequested();
+                // PageDimensions takes a scaling factor in pixels-per-point (dpi / 72).
+                using var docReader = DocLib.Instance.GetDocReader(filePath, new PageDimensions(dpi / 72.0));
+                int pageCount = docReader.GetPageCount();
+                if (pageNumber > pageCount)
+                    throw new ArgumentOutOfRangeException(nameof(pageNumber), pageNumber,
+                        $"Document has {pageCount} page(s).");
+
+                using var pageReader = docReader.GetPageReader(pageNumber - 1);
+                return new PdfRenderedPage
+                {
+                    PageNumber = pageNumber,
+                    PixelWidth = pageReader.GetPageWidth(),
+                    PixelHeight = pageReader.GetPageHeight(),
+                    Dpi = dpi,
+                    BgraPixels = pageReader.GetImage()
+                };
+            }, ct);
+        }
+        finally
+        {
+            RenderGate.Release();
+        }
     }
 
     public Task<string> ExtractAllTextAsync(string filePath, CancellationToken ct = default)

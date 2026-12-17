@@ -35,7 +35,8 @@ To sign the executable and installer with an Authenticode certificate:
 
 ## Engine Capabilities & Licensing Transparency
 
-The default `OpenSourcePdfEngine` uses permissive open-source libraries (**PDFsharp** MIT, **PdfPig** Apache 2.0, **Tesseract** Apache 2.0, **BouncyCastle** MIT) and provides real working support for:
+The default `OpenSourcePdfEngine` uses permissive open-source libraries (**PDFium** via **Docnet.Core** MIT/BSD-3-Clause for page rendering, **PDFsharp** MIT, **PdfPig** Apache 2.0, **Tesseract** Apache 2.0, **BouncyCastle** MIT) and provides real working support for:
+- Viewing pages exactly as they appear (layout, fonts, and images), with page navigation and zoom; extracted text is available as an optional toggle
 - Creating, opening, validating, and saving PDFs
 - Page management (merge, split, extract, delete, reorder, rotate, duplicate, insert blank pages)
 - Text extraction, in-document search, blank page detection, PDF-to-text, Images-to-PDF

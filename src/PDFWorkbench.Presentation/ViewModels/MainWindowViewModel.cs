@@ -1,6 +1,8 @@
 using System.IO;
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
@@ -85,12 +87,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             IsBusy = true;
             StatusMessage = $"Opening {Path.GetFileName(filePath)}...";
             var handle = await _sessions.OpenValidatedAsync(filePath);
-            var tab = new DocumentTabViewModel(handle)
-            {
-                ExtractedTextPreview = await _engine.ExtractPageTextAsync(handle.FilePath, 1)
-            };
+            var tab = new DocumentTabViewModel(handle);
+            tab.PageSelectionRequested = (t, page) => _ = ShowPageAsync(t, page);
             OpenTabs.Add(tab);
             ActiveTab = tab;
+            await ShowPageAsync(tab, 1);
             StatusMessage = $"Opened {handle.DisplayName} ({handle.PageCount} pages)";
         }
         catch (Exception ex)
@@ -102,6 +103,74 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>Renders a page as it actually appears and shows it in the tab.
+    /// Falls back to the extracted-text view if rendering fails.</summary>
+    public async Task ShowPageAsync(DocumentTabViewModel tab, int pageNumber)
+    {
+        pageNumber = Math.Clamp(pageNumber, 1, Math.Max(1, tab.TotalPages));
+        try
+        {
+            IsBusy = true;
+            var rendered = await _engine.RenderPageAsync(tab.Handle.FilePath, pageNumber);
+            tab.PageImage = ToBitmapSource(rendered);
+            tab.CurrentPage = pageNumber;
+            tab.SelectedPage = tab.Pages.FirstOrDefault(p => p.PageNumber == pageNumber);
+            tab.IsShowingText = false;
+            StatusMessage = $"{tab.Title} — Page {pageNumber} of {tab.TotalPages}";
+        }
+        catch (Exception ex)
+        {
+            tab.CurrentPage = pageNumber;
+            tab.SelectedPage = tab.Pages.FirstOrDefault(p => p.PageNumber == pageNumber);
+            tab.IsShowingText = true;
+            StatusMessage = $"Could not render page {pageNumber} ({ex.Message}). Showing extracted text instead.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        // Keep the optional text view in sync; never let it break page viewing.
+        try
+        {
+            tab.ExtractedTextPreview = await _engine.ExtractPageTextAsync(tab.Handle.FilePath, pageNumber);
+        }
+        catch
+        {
+            tab.ExtractedTextPreview = string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    public async Task PreviousPageAsync()
+    {
+        if (ActiveTab != null && ActiveTab.CurrentPage > 1)
+            await ShowPageAsync(ActiveTab, ActiveTab.CurrentPage - 1);
+    }
+
+    [RelayCommand]
+    public async Task NextPageAsync()
+    {
+        if (ActiveTab != null && ActiveTab.CurrentPage < ActiveTab.TotalPages)
+            await ShowPageAsync(ActiveTab, ActiveTab.CurrentPage + 1);
+    }
+
+    private static BitmapSource ToBitmapSource(PdfRenderedPage rendered)
+    {
+        int stride = rendered.PixelWidth * 4;
+        if (rendered.BgraPixels.Length < stride * rendered.PixelHeight)
+            throw new InvalidOperationException("Rendered page image was incomplete.");
+
+        var bitmap = new WriteableBitmap(
+            rendered.PixelWidth, rendered.PixelHeight,
+            rendered.Dpi, rendered.Dpi, PixelFormats.Bgra32, null);
+        bitmap.WritePixels(
+            new Int32Rect(0, 0, rendered.PixelWidth, rendered.PixelHeight),
+            rendered.BgraPixels, stride, 0);
+        bitmap.Freeze();
+        return bitmap;
     }
 
     [RelayCommand]
@@ -120,6 +189,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var temp = Path.Combine(Path.GetTempPath(), $"pwb_{Guid.NewGuid():N}.pdf");
         await _engine.RotatePagesAsync(ActiveTab.Handle.FilePath, [ActiveTab.CurrentPage], 90, temp);
         await _sessions.SaveSafelyAsync(ActiveTab.Handle, temp, ActiveTab.Handle.FilePath);
+        await ShowPageAsync(ActiveTab, ActiveTab.CurrentPage);
         StatusMessage = $"Rotated page {ActiveTab.CurrentPage} by 90 degrees.";
     }
 

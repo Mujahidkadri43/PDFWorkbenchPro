@@ -51,6 +51,24 @@ public sealed class PdfWorkbenchCoreTests : IDisposable
     }
 
     [Fact]
+    public async Task RenderPage_ReturnsRenderedPageBitmap()
+    {
+        var engine = new OpenSourcePdfEngine();
+        var pdf = Path.Combine(_tempDir, "render.pdf");
+        await engine.CreateNewAsync(pdf, initialPages: 2);
+
+        var rendered = await engine.RenderPageAsync(pdf, pageNumber: 2, dpi: 150);
+
+        Assert.Equal(2, rendered.PageNumber);
+        Assert.True(rendered.PixelWidth > 0);
+        Assert.True(rendered.PixelHeight > rendered.PixelWidth); // portrait page
+        Assert.Equal(rendered.PixelWidth * rendered.PixelHeight * 4, rendered.BgraPixels.Length);
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => engine.RenderPageAsync(pdf, pageNumber: 99));
+    }
+
+    [Fact]
     public async Task SafeFileSave_WritesAtomicallyAndPreservesBackup()
     {
         var saver = new SafeFileSaveService();
