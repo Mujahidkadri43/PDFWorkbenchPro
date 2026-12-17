@@ -15,6 +15,8 @@ public sealed class PdfDocumentHandle
     public bool IsDirty { get; set; }
     public string? CloudItemId { get; set; }
     public string? CloudETag { get; set; }
+    /// <summary>Provider the document was opened from, e.g. "Google Drive". Null for local files.</summary>
+    public string? CloudProviderName { get; set; }
     public DocumentMetadata Metadata { get; set; } = new();
     public List<PdfPageInfo> Pages { get; set; } = [];
     public List<PdfBookmarkItem> Bookmarks { get; set; } = [];

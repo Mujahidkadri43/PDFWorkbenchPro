@@ -126,7 +126,7 @@ public Task<PdfDocumentHandle> CreateNewAsync(string outputPath, int initialPage
     {
         if (pageNumber < 1)
             throw new ArgumentOutOfRangeException(nameof(pageNumber), pageNumber, "Page numbers are 1-based.");
-        dpi = Math.Clamp(dpi, 72, 400);
+        dpi = Math.Clamp(dpi, 18, 400); // low DPI is used for page thumbnails
 
         await RenderGate.WaitAsync(ct);
         try

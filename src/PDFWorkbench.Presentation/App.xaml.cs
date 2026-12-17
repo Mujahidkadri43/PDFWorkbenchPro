@@ -59,7 +59,14 @@ public partial class App : System.Windows.Application
         services.AddSingleton<ISecureFileService, SafeFileSaveService>();
         services.AddSingleton<IPdfEngine, OpenSourcePdfEngine>();
         services.AddSingleton<OneDriveOptions>();
-        services.AddSingleton<ICloudStorageProvider, OneDriveStorageProvider>();
+        services.AddSingleton<GoogleDriveOptions>();
+        services.AddSingleton<DropboxOptions>();
+        services.AddSingleton<OneDriveStorageProvider>();
+        services.AddSingleton<GoogleDriveStorageProvider>();
+        services.AddSingleton<DropboxStorageProvider>();
+        services.AddSingleton<ICloudStorageProvider>(sp => sp.GetRequiredService<OneDriveStorageProvider>());
+        services.AddSingleton<ICloudStorageProvider>(sp => sp.GetRequiredService<GoogleDriveStorageProvider>());
+        services.AddSingleton<ICloudStorageProvider>(sp => sp.GetRequiredService<DropboxStorageProvider>());
         services.AddSingleton<IAiDocumentAssistant, OptionalAiAssistantService>();
         services.AddSingleton<DocumentSessionService>();
 

@@ -19,6 +19,17 @@ public sealed class CloudItem
     public DateTimeOffset LastModified { get; init; }
     public string ETag { get; init; } = string.Empty;
     public string ParentPath { get; init; } = "/";
+    /// <summary>Full provider path when the provider has one (e.g. Dropbox path_display).</summary>
+    public string Path { get; init; } = string.Empty;
+    public string MimeType { get; init; } = string.Empty;
+    public string SizeDisplay => IsFolder ? string.Empty :
+        SizeBytes >= 1024 * 1024 ? $"{SizeBytes / 1024.0 / 1024.0:0.0} MB" :
+        SizeBytes >= 1024 ? $"{SizeBytes / 1024.0:0} KB" : $"{SizeBytes} B";
+    public string ModifiedDisplay => LastModified == DateTimeOffset.MinValue
+        ? string.Empty : LastModified.LocalDateTime.ToString("yyyy-MM-dd HH:mm");
+    public bool IsPdf => !IsFolder &&
+        (MimeType.Equals("application/pdf", StringComparison.OrdinalIgnoreCase) ||
+         Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase));
 }
 
 public sealed class CloudTransferProgress
@@ -69,4 +80,8 @@ public sealed class WorkspaceLayoutState
     public bool AiAssistantOptIn { get; set; } = false;
     public string OneDriveClientId { get; set; } = string.Empty;
     public string OneDriveTenantId { get; set; } = "common";
+    public string GoogleClientId { get; set; } = string.Empty;
+    /// <summary>Google desktop-client secret, DPAPI-encrypted (base64). Never stored in plain text.</summary>
+    public string GoogleClientSecretProtected { get; set; } = string.Empty;
+    public string DropboxAppKey { get; set; } = string.Empty;
 }

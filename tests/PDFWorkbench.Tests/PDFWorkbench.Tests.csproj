@@ -17,5 +17,6 @@
     <ProjectReference Include="..\..\src\PDFWorkbench.Data\PDFWorkbench.Data.csproj" />
     <ProjectReference Include="..\..\src\PDFWorkbench.Infrastructure\PDFWorkbench.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\PDFWorkbench.Application\PDFWorkbench.Application.csproj" />
+    <ProjectReference Include="..\..\src\PDFWorkbench.Cloud\PDFWorkbench.Cloud.csproj" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 # PDF Workbench Pro
 
-A modular, commercial-grade **Windows x64** PDF desktop application built on **C# / .NET 10 LTS / WPF / MVVM**, featuring an engine-agnostic `IPdfEngine` abstraction, native **Microsoft OneDrive (MSAL PKCE + Microsoft Graph)** cloud integration, **SQLite** local document library and crash recovery, strict security controls, and an **Inno Setup 6** Windows x64 installer (`PDFWorkbenchPro-Setup-x64.exe`).
+A modular, commercial-grade **Windows x64** PDF desktop application built on **C# / .NET 10 LTS / WPF / MVVM**, featuring an engine-agnostic `IPdfEngine` abstraction, **cloud document opening/saving for Microsoft OneDrive, Google Drive and Dropbox** (OAuth 2.0 PKCE, see [CLOUD_SETUP.md](CLOUD_SETUP.md)), **SQLite** local document library and crash recovery, strict security controls, and an **Inno Setup 6** Windows x64 installer (`PDFWorkbenchPro-Setup-x64.exe`).
 
 ## Prerequisites (Windows Build Machine)
 
@@ -8,7 +8,7 @@ A modular, commercial-grade **Windows x64** PDF desktop application built on **C
 2. **.NET 10 SDK** (`dotnet --version` >= `10.0.100`)
 3. **Inno Setup 6** (for compiling `PDFWorkbenchPro-Setup-x64.exe`)
 4. *(Optional)* **Tesseract `tessdata`** language packs (e.g., `eng.traineddata`) placed in `%LocalAppData%\PDFWorkbenchPro\tessdata\` for offline OCR.
-5. *(Optional)* **Microsoft Entra ID (Azure AD) App Registration** (Public Client / Native Desktop, Redirect URI `http://localhost`, delegated permissions `User.Read` and `Files.ReadWrite`) for OneDrive sign-in. Configure your Client ID inside **Settings -> OneDrive** (zero secrets hardcoded).
+5. *(Optional)* Free app registrations for OneDrive / Google Drive / Dropbox cloud opening — step-by-step in [CLOUD_SETUP.md](CLOUD_SETUP.md). Values are entered in the in-app **Settings** screen (zero secrets hardcoded; the Google client secret and all tokens are stored DPAPI-encrypted).
 
 ## Quick Build & Packaging
 
@@ -36,7 +36,9 @@ To sign the executable and installer with an Authenticode certificate:
 ## Engine Capabilities & Licensing Transparency
 
 The default `OpenSourcePdfEngine` uses permissive open-source libraries (**PDFium** via **Docnet.Core** MIT/BSD-3-Clause for page rendering, **PDFsharp** MIT, **PdfPig** Apache 2.0, **Tesseract** Apache 2.0, **BouncyCastle** MIT) and provides real working support for:
-- Viewing pages exactly as they appear (layout, fonts, and images), with page navigation and zoom; extracted text is available as an optional toggle
+- Viewing pages exactly as they appear (layout, fonts, and images), with page thumbnails, navigation, zoom/fit controls, in-document search and printing; extracted text is available as an optional toggle
+- Opening PDFs directly from **OneDrive, Google Drive and Dropbox** inside the app (browse folders, download-and-open, save back with conflict detection, upload local documents)
+- Acrobat-style shell: menu bar, quick toolbar, thumbnail pane, right-hand Tools pane and a Home screen with recent + cloud documents
 - Creating, opening, validating, and saving PDFs
 - Page management (merge, split, extract, delete, reorder, rotate, duplicate, insert blank pages)
 - Text extraction, in-document search, blank page detection, PDF-to-text, Images-to-PDF
